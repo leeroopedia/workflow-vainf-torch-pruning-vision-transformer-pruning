@@ -1,0 +1,50 @@
+# Default configuration for Vision Transformer pruning
+#
+# These values match the defaults from the upstream Torch-Pruning examples.
+# Override via CLI arguments or by creating a custom config file.
+
+# Model settings
+model:
+  source: timm                          # timm | hf_vit | hf_bert
+  name: vit_base_patch16_224            # Model identifier
+  pretrained: true
+
+# Pruning settings
+pruning:
+  type: l1                              # l1 | l2 | taylor | hessian | random
+  ratio: 0.5                            # Target pruning ratio (0.0 = no pruning, 1.0 = remove all)
+  global_pruning: false                 # Global vs. uniform per-layer ranking
+  round_to: 1                           # Round remaining channels to multiples of this
+
+# Head pruning strategy (choose one)
+head_strategy:
+  prune_head_dims: true                 # Reduce embedding dim per head (fine-grained)
+  prune_num_heads: false                # Remove entire heads (coarse, preserves head_dim)
+  head_pruning_ratio: 0.5              # Only used when prune_num_heads is true
+
+# Bottleneck mode
+bottleneck: false                       # If true, only prune internal FFN/attention dims
+
+# Gradient-based importance settings
+calibration:
+  num_batches: 10                       # Calibration batches for Taylor/Hessian
+  train_batch_size: 64
+  val_batch_size: 128
+
+# Data settings
+data:
+  path: data/imagenet                   # ImageNet root (train/ and val/ subdirs)
+  use_imagenet_mean_std: true           # true for HuggingFace; false for some timm models
+  crop_size: 224
+  resize_size: 256
+
+# Evaluation
+evaluation:
+  test_accuracy: false                  # Evaluate accuracy before/after pruning
+  latency_repeat: 300                   # Forward passes for latency benchmark
+  latency_warmup: 50
+  latency_batch_size: 16
+
+# Output
+output:
+  save_as: null                         # Path to save pruned model (null = don't save)
